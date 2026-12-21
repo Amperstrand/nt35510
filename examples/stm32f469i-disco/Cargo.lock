@@ -410,7 +410,7 @@ dependencies = [
 [[package]]
 name = "embassy-stm32f469i-disco"
 version = "0.1.0"
-source = "git+https://github.com/Amperstrand/embassy-stm32f469i-disco?rev=a7be9caeb8ec13c16a985295edcaaa2a247f306d#a7be9caeb8ec13c16a985295edcaaa2a247f306d"
+source = "git+https://github.com/Amperstrand/embassy-stm32f469i-disco?rev=d23fdc559924cdc201dc403d5d28eb5aa0234360#d23fdc559924cdc201dc403d5d28eb5aa0234360"
 dependencies = [
  "cortex-m",
  "embassy-stm32",
@@ -716,7 +716,7 @@ dependencies = [
 [[package]]
 name = "hil-screens"
 version = "0.1.0"
-source = "git+https://github.com/Amperstrand/embassy-stm32f469i-disco?rev=a7be9caeb8ec13c16a985295edcaaa2a247f306d#a7be9caeb8ec13c16a985295edcaaa2a247f306d"
+source = "git+https://github.com/Amperstrand/embassy-stm32f469i-disco?rev=d23fdc559924cdc201dc403d5d28eb5aa0234360#d23fdc559924cdc201dc403d5d28eb5aa0234360"
 dependencies = [
  "embedded-graphics",
  "u8g2-fonts",

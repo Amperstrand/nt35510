@@ -288,6 +288,10 @@ impl Nt35510 {
     /// Returns `Ok(())` if the panel responds with expected NT35510 IDs.
     /// Returns `Err(Error::ProbeMismatch(id))` if a different panel responds.
     /// Returns `Err(Error::DsiRead)` if DSI reads fail entirely.
+    /// # On a host in video mode
+    ///
+    /// See the note on [`read_id`](Self::read_id): a read in the video stream
+    /// needs a host that re-synchronises the link after it, or no video at all.
     pub fn probe(&mut self, dsi_host: &mut impl DsiHostCtrlIo) -> Result<(), Error> {
         match self.read_id(dsi_host, NT35510_CMD_RDID2) {
             Ok(id) if id == NT35510_ID2_EXPECTED => return Ok(()),
@@ -304,6 +308,10 @@ impl Nt35510 {
 
     /// Check if an NT35510 panel is connected by reading ID registers.
     /// Returns `Ok(true)` if NT35510 is detected and `Ok(false)` otherwise.
+    /// # On a host in video mode
+    ///
+    /// See the note on [`read_id`](Self::read_id): a read in the video stream
+    /// needs a host that re-synchronises the link after it, or no video at all.
     pub fn id_matches(&mut self, dsi_host: &mut impl DsiHostCtrlIo) -> Result<bool, Error> {
         if let Ok(id) = self.read_id(dsi_host, NT35510_CMD_RDID2) {
             return Ok(id == NT35510_ID2_EXPECTED);
@@ -326,6 +334,10 @@ impl Nt35510 {
     /// bring-up to tell "reads do not work at all" from "they do".
     ///
     /// Matches [`Otm8009A::memory_check`](https://docs.rs/otm8009a/latest/otm8009a/struct.Otm8009A.html#method.memory_check).
+    /// # On a host in video mode
+    ///
+    /// See the note on [`read_id`](Self::read_id): a read in the video stream
+    /// needs a host that re-synchronises the link after it, or no video at all.
     pub fn memory_check<D: DsiHostCtrlIo>(&mut self, dsi_host: &mut D) -> Result<(), Error> {
         let ramp = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
         let mut buf = [0u8; 17];
@@ -622,11 +634,25 @@ impl Nt35510 {
     }
 
     /// Read the current display brightness.
+    /// # On a host in video mode
+    ///
+    /// See the note on [`read_id`](Self::read_id): a read in the video stream
+    /// needs a host that re-synchronises the link after it, or no video at all.
     pub fn read_brightness<D: DsiHostCtrlIo>(&mut self, dsi: &mut D) -> Result<u8, Error> {
         self.read_id(dsi, NT35510_CMD_RDDISBV)
     }
 
     /// Read a raw NT35510 identification register.
+    /// # On a host in video mode
+    ///
+    /// A read is a bus turn-around in the middle of the video stream. On the
+    /// STM32F469I-DISCO it now and then left the panel reading the stream a
+    /// byte or two off — every line displaced, the colours rotated — until the
+    /// board package stopped and started its DSI host after each read
+    /// (embassy-stm32f469i-disco#48, 2026-12-21). ST's board file for that
+    /// board reads only before video runs, then hardware-resets the panel. A
+    /// host that does neither should not call this while video runs; the
+    /// crate cannot know.
     pub fn read_id(&self, dsi_host: &mut impl DsiHostCtrlIo, cmd: u8) -> Result<u8, Error> {
         let mut id = [0u8; 1];
         dsi_host
@@ -636,6 +662,10 @@ impl Nt35510 {
     }
 
     /// Read the current panel scan line.
+    /// # On a host in video mode
+    ///
+    /// See the note on [`read_id`](Self::read_id): a read in the video stream
+    /// needs a host that re-synchronises the link after it, or no video at all.
     pub fn get_scan_line<D: DsiHostCtrlIo>(&mut self, dsi: &mut D) -> Result<u16, Error> {
         let mut scan_line = [0u8; 2];
         dsi.read(

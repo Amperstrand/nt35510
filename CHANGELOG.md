@@ -20,6 +20,18 @@ content are one thing.
 
 - `categories` and `keywords` for the crates.io listing
 - `rust-version = "1.94.0"` declared, and checked in CI on that toolchain
+- A board sample, `examples/stm32f469i-disco`: a tour of each public
+  call on the STM32F469I-DISCO, each with something to see, and its screens
+  checked on the host for fit
+
+### Documented
+
+- **The read functions say what they need of a host in video mode.** A read
+  is a bus turn-around in the video stream; on the STM32F469I-DISCO it left
+  the panel reading the stream a byte or two off — every line displaced,
+  the colours rotated — until the board package stopped and started its DSI
+  host after each read (embassy-stm32f469i-disco#48). Seen with a camera on
+  the panel on 2026-12-21; the crate cannot know a host, so it says.
 
 ### Fixed
 
