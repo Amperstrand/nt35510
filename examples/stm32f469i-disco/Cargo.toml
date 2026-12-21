@@ -1,0 +1,38 @@
+[package]
+name = "nt35510-stm32f469i-disco"
+version = "0.1.0"
+edition = "2021"
+build = "build.rs"
+publish = false
+description = "The nt35510 crate on the STM32F469I-DISCO: every public call, each with something to see"
+license = "MIT OR Apache-2.0"
+
+# Its own workspace root: a sample beside the crate, not part of it.
+[workspace]
+
+[dependencies]
+# In this repository the crate is the path; from a release it would be
+# nt35510 = "0.2.2" (and the patch below would be keyed "crates-io").
+nt35510 = { path = "../..", features = ["defmt"] }
+# The board support package brings the panel up (DSI, LTDC, SDRAM, touch) and
+# hands out the DSI host the tour makes its calls on; hil-screens draws its
+# screens. Both are pinned to one revision of the same repository.
+embassy-stm32f469i-disco = { git = "https://github.com/Amperstrand/embassy-stm32f469i-disco", rev = "a7be9caeb8ec13c16a985295edcaaa2a247f306d" }
+hil-screens = { git = "https://github.com/Amperstrand/embassy-stm32f469i-disco", rev = "a7be9caeb8ec13c16a985295edcaaa2a247f306d" }
+embassy-executor = { version = "0.10.0", features = ["platform-cortex-m", "executor-thread", "embassy-time-driver"] }
+# The chip's peripherals, as the package's own examples take them: 180 MHz, the
+# time driver on any timer, and the pins the board uses.
+embassy-stm32 = { version = "0.6.0", features = ["stm32f469ni", "time-driver-any", "exti"] }
+embassy-time = "0.5"
+embedded-graphics = "0.8"
+cortex-m = { version = "0.7", features = ["critical-section-single-core"] }
+cortex-m-rt = "0.7"
+defmt = "1.0"
+defmt-rtt = { version = "1.0", features = ["disable-blocking-mode"] }
+panic-probe = { version = "1.0", features = ["print-defmt"] }
+
+# The board support package depends on the crate by git revision; in this
+# repository both resolve to the one under ../.., so the sample exercises the
+# tree it sits in. (After the release, [patch.crates-io] would be the key.)
+[patch."https://github.com/Amperstrand/nt35510"]
+nt35510 = { path = "../.." }
