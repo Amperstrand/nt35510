@@ -48,6 +48,14 @@ The consumers stop naming a git revision and name the version —
 `embassy-stm32f469i-disco` (its package job is switched off for exactly
 this dependency).
 
+## The licence
+
+From 0.2.2 the crate is `MIT OR Apache-2.0`, with both texts in the
+repository (`LICENSE-APACHE`, `LICENSE-MIT`); 0.1.0 stays 0BSD
+(`LICENSE-0BSD.txt`). A published version's licence cannot be changed
+after the fact, which is why this is decided before the first release of
+the new line and not after.
+
 ## Without trusted publishing
 
 The other way, if the link is not wanted: on crates.io, **Account Settings →

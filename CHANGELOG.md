@@ -43,6 +43,12 @@ A release review of 2026-12-21 (the first release of this line on crates.io):
 
 ### Changed
 
+- **Licence: `MIT OR Apache-2.0`** from this version — the ecosystem's own
+  (embassy, the board support package built on this crate), an explicit
+  patent grant and a retained notice, either licence sufficing. The
+  published 0.1.0 was and stays **0BSD** (its text is kept as
+  `LICENSE-0BSD.txt`): 0BSD imposes no condition, so everything already
+  built on 0.1.0 is unaffected.
 - `Default` on `Nt35510Config` is derived rather than written by hand
 - `rust-version` is **1.81.0**, measured: the crate builds, tests and
   builds for `no_std` on that toolchain. (1.94.0 was declared before —
