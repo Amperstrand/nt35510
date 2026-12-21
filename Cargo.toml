@@ -1,6 +1,6 @@
 [package]
 name = "nt35510"
-version = "0.2.1"
+version = "0.2.2"
 edition = "2021"
 rust-version = "1.94.0"
 license = "0BSD"
@@ -9,6 +9,8 @@ categories = ["embedded", "hardware-support", "no-std"]
 keywords = ["dsi", "mipi", "lcd", "nt35510", "display"]
 repository = "https://github.com/Amperstrand/nt35510"
 readme = "README.md"
+# The package is the crate: not the repository's CI, its publishing guide, or its ignores.
+exclude = ["/.github/", "/docs/", "/.gitignore"]
 
 [lib]
 bench = false
