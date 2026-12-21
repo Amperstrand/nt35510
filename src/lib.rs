@@ -1,4 +1,6 @@
 #![cfg_attr(not(test), no_std)]
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
 //! Standalone `no_std` driver for NT35510 DSI LCD controller panels.
 //!
 //! Tested on STM32F469I-DISCO (B08 revision, Frida 3K138 panel).
@@ -25,6 +27,21 @@
 //!
 //! NT35510 supports TE output on the TE pin. Enable via [`Nt35510::enable_te_output`]
 //! after init to get a hardware VBlank signal for synchronized buffer swaps.
+//!
+//! # On the STM32F469I-DISCO
+//!
+//! DSI command-mode *reads* fail on that board (BTA/PHY timing: both Amperstrand
+//! board support packages record it), so [`Nt35510::probe`] answers `Err(Error::DsiRead)`
+//! there and [`memory_check`](Nt35510::memory_check) cannot pass. Initialization
+//! performs no read: call `init…` without probing.
+//!
+//! # Sleep and reset
+//!
+//! Entering sleep (`SLPIN`) or a software reset returns the panel to its
+//! defaults; the driver forgets its configuration then, and the next `init…`
+//! runs the whole sequence again. Waking (`SLPOUT`) alone configures nothing:
+//! [`is_initialized`](Nt35510::is_initialized) stays `false` after it, and an
+//! `init…` call is never skipped until the panel really has been configured.
 
 mod regs;
 
@@ -51,6 +68,8 @@ pub enum Error {
     /// The configured display dimensions were zero.
     InvalidDimensions,
 }
+
+impl core::error::Error for Error {}
 
 impl core::fmt::Display for Error {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
@@ -297,12 +316,14 @@ impl Nt35510 {
     }
 
     /// Diagnostic utility: write an incremental ramp pattern to display RAM
-    /// and read it back to verify the DSI link and GRAM integrity.
+    /// and read the same length back, to exercise the DSI bus both ways.
     ///
     /// Writes patterns of decreasing length (17 down to 1 byte) via
-    /// [`RAMWR`](NT35510_CMD_RAMWR) and reads them back via
-    /// [`RAMRD`](NT35510_CMD_RAMRD). Useful for bring-up debugging to
-    /// confirm the DSI bus can both write and read display memory.
+    /// [`RAMWR`](NT35510_CMD_RAMWR) and reads each back via
+    /// [`RAMRD`](NT35510_CMD_RAMRD). `Ok(())` means every write and every read
+    /// *completed*; **it does not compare what was read with what was
+    /// written** — a link that returns other bytes still passes. Useful in
+    /// bring-up to tell "reads do not work at all" from "they do".
     ///
     /// Matches [`Otm8009A::memory_check`](https://docs.rs/otm8009a/latest/otm8009a/struct.Otm8009A.html#method.memory_check).
     pub fn memory_check<D: DsiHostCtrlIo>(&mut self, dsi_host: &mut D) -> Result<(), Error> {
@@ -331,6 +352,13 @@ impl Nt35510 {
     ///
     /// This is the primary init method. Configures orientation, color format,
     /// and color map based on the provided [`Nt35510Config`].
+    ///
+    /// A second call does nothing and returns `Ok(())` while the panel is
+    /// initialized; after [`sleep_in`](Self::sleep_in) or
+    /// [`soft_reset`](Self::soft_reset) it runs the whole sequence again.
+    /// `config.cols` and `config.rows` set the column and row address window;
+    /// the rotation in `config.mode` is the one of the 480x800 panel this
+    /// driver was written for.
     pub fn init_with_config<D: DelayNs>(
         &mut self,
         dsi_host: &mut impl DsiHostCtrlIo,
@@ -419,7 +447,7 @@ impl Nt35510 {
         )?;
 
         // NT35510 datasheet: tSLPOUT ≥ 120ms after SLPOUT command.
-        self.write_cmd(dsi_host, NT35510_CMD_SLPOUT, 0x00)?;
+        self.write_cmd0(dsi_host, NT35510_CMD_SLPOUT)?;
         delay.delay_us(120_000);
 
         // Re-set pixel format after sleep out (panel may reset COLMOD on wake)
@@ -432,8 +460,8 @@ impl Nt35510 {
         self.write_cmd(dsi_host, NT35510_CMD_WRCTRLD, NT35510_WRCTRLD_BL_ON)?;
         self.write_cmd(dsi_host, NT35510_CMD_WRCABC, 0x02)?;
         self.write_cmd(dsi_host, NT35510_CMD_WRCABCMB, 0xFF)?;
-        self.write_cmd(dsi_host, NT35510_CMD_DISPON, 0x00)?;
-        self.write_cmd(dsi_host, NT35510_CMD_RAMWR, 0x00)?;
+        self.write_cmd0(dsi_host, NT35510_CMD_DISPON)?;
+        self.write_cmd0(dsi_host, NT35510_CMD_RAMWR)?;
 
         self.initialized = true;
         Ok(())
@@ -502,7 +530,7 @@ impl Nt35510 {
 
     /// Disable tearing effect output.
     pub fn disable_te_output<D: DsiHostCtrlIo>(&mut self, dsi: &mut D) -> Result<(), Error> {
-        self.write_cmd(dsi, NT35510_CMD_TEOFF, 0x00)
+        self.write_cmd0(dsi, NT35510_CMD_TEOFF)
     }
 
     /// Set display brightness level.
@@ -526,38 +554,44 @@ impl Nt35510 {
         self.write_cmd(dsi, NT35510_CMD_WRCTRLD, val)
     }
 
-    /// Turn the display off (enter sleep mode).
+    /// Turn the display off and enter sleep mode.
+    ///
+    /// The panel drops its configuration when it sleeps: the driver forgets it
+    /// too, and the next `init…` runs the whole sequence again.
     pub fn sleep_in<D: DelayNs>(
         &mut self,
         dsi: &mut impl DsiHostCtrlIo,
         delay: &mut D,
     ) -> Result<(), Error> {
-        self.write_cmd(dsi, NT35510_CMD_DISPOFF, 0x00)?;
+        self.write_cmd0(dsi, NT35510_CMD_DISPOFF)?;
         delay.delay_us(120_000);
-        self.write_cmd(dsi, NT35510_CMD_SLPIN, 0x00)?;
+        self.write_cmd0(dsi, NT35510_CMD_SLPIN)?;
         self.initialized = false;
         Ok(())
     }
 
-    /// Exit sleep mode without re-running the full initialization sequence.
+    /// Exit sleep mode. This configures nothing.
+    ///
+    /// Waking does not bring back what [`sleep_in`](Self::sleep_in) or
+    /// [`soft_reset`](Self::soft_reset) dropped: the panel is at its defaults,
+    /// so `is_initialized()` stays `false` and the next `init…` runs.
     pub fn sleep_out<D: DelayNs>(
         &mut self,
         dsi: &mut impl DsiHostCtrlIo,
         delay: &mut D,
     ) -> Result<(), Error> {
-        self.write_cmd(dsi, NT35510_CMD_SLPOUT, 0x00)?;
+        self.write_cmd0(dsi, NT35510_CMD_SLPOUT)?;
         delay.delay_us(120_000);
-        self.initialized = true;
         Ok(())
     }
 
-    /// Perform a software reset.
+    /// Perform a software reset: the panel returns to its power-on defaults.
     pub fn soft_reset<D: DelayNs>(
         &mut self,
         dsi: &mut impl DsiHostCtrlIo,
         delay: &mut D,
     ) -> Result<(), Error> {
-        self.write_cmd(dsi, NT35510_CMD_SWRESET, 0x00)?;
+        self.write_cmd0(dsi, NT35510_CMD_SWRESET)?;
         delay.delay_us(5_000);
         self.initialized = false;
         Ok(())
@@ -574,17 +608,17 @@ impl Nt35510 {
         } else {
             NT35510_CMD_INVOFF
         };
-        self.write_cmd(dsi, cmd, 0x00)
+        self.write_cmd0(dsi, cmd)
     }
 
     /// Turn the display on without changing sleep state.
     pub fn set_display_on<D: DsiHostCtrlIo>(&mut self, dsi: &mut D) -> Result<(), Error> {
-        self.write_cmd(dsi, NT35510_CMD_DISPON, 0x00)
+        self.write_cmd0(dsi, NT35510_CMD_DISPON)
     }
 
     /// Turn the display off without entering sleep mode.
     pub fn set_display_off<D: DsiHostCtrlIo>(&mut self, dsi: &mut D) -> Result<(), Error> {
-        self.write_cmd(dsi, NT35510_CMD_DISPOFF, 0x00)
+        self.write_cmd0(dsi, NT35510_CMD_DISPOFF)
     }
 
     /// Read the current display brightness.
@@ -612,6 +646,16 @@ impl Nt35510 {
         )
         .map_err(|_| Error::DsiRead)?;
         Ok(u16::from_be_bytes(scan_line))
+    }
+
+    /// Send a DCS command that takes no parameter — the short write with no
+    /// parameter (`DCS short write, 0 parameter`), not a one-parameter write
+    /// with a zero attached. `SLPOUT`, `DISPON`, `DISPOFF`, `SLPIN`, `SWRESET`,
+    /// `RAMWR`, `INVON`, `INVOFF` and `TEOFF` are such commands.
+    fn write_cmd0(&self, dsi_host: &mut impl DsiHostCtrlIo, cmd: u8) -> Result<(), Error> {
+        dsi_host
+            .write(DsiWriteCommand::DcsShortP0 { arg: cmd })
+            .map_err(|_| Error::DsiWrite)
     }
 
     /// Send a single-byte DCS write command.
@@ -649,7 +693,7 @@ impl Nt35510 {
         data: &[u8],
     ) -> Result<(), Error> {
         if data.is_empty() {
-            self.write_cmd(dsi_host, reg, 0)
+            self.write_cmd0(dsi_host, reg)
         } else if data.len() == 1 {
             self.write_cmd(dsi_host, reg, data[0])
         } else {

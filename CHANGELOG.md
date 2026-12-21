@@ -21,9 +21,34 @@ content are one thing.
 - `categories` and `keywords` for the crates.io listing
 - `rust-version = "1.94.0"` declared, and checked in CI on that toolchain
 
+### Fixed
+
+A release review of 2026-12-21 (the first release of this line on crates.io):
+
+- **Waking did not bring back what sleep dropped.** `sleep_out()` set the
+  driver to "initialized", although `sleep_in()` — and a software reset —
+  leave the panel at its defaults; the natural `sleep_in(); sleep_out();`
+  then made the next `init…` a silent no-op on an unconfigured panel.
+  `sleep_out()` configures nothing now and says so; `is_initialized()`
+  stays `false` until an `init…` has run.
+- **Parameterless DCS commands carried a parameter byte.** `SLPOUT`,
+  `DISPON`, `DISPOFF`, `SLPIN`, `SWRESET`, `RAMWR`, `INVON`, `INVOFF` and
+  `TEOFF` went out as one-parameter writes with a zero attached; they are
+  the DCS short write with no parameter now (data type `0x05`). Panels
+  tolerated the old form — it ran on hardware for a year — but it was not
+  the DCS form.
+- `memory_check()`'s documentation claimed to verify what it read back; it
+  does not compare, and the documentation and a test now say so.
+- `Error` implements `core::error::Error`.
+
 ### Changed
 
 - `Default` on `Nt35510Config` is derived rather than written by hand
+- `rust-version` is **1.81.0**, measured: the crate builds, tests and
+  builds for `no_std` on that toolchain. (1.94.0 was declared before —
+  the toolchain of the day, not a floor the code has.)
+- The crate forbids `unsafe` and warns on an undocumented public item, which
+  the gate's `clippy -D warnings` makes a rule.
 
 ### CI
 
