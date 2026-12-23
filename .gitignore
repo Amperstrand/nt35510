@@ -1,2 +1,6 @@
-/target
+# A target directory anywhere: the crate's own, and its board sample's.
+target/
+# The lock of a library is not kept; the sample is a program, so its lock is,
+# that it builds the same everywhere.
 Cargo.lock
+!examples/stm32f469i-disco/Cargo.lock

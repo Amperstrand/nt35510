@@ -130,14 +130,14 @@ fn expected_init_sequence_rgb888_portrait() -> Vec<(u8, Vec<u8>)> {
         (NT35510_CMD_MADCTL, vec![0x00]),
         (NT35510_CMD_CASET, vec![0x00, 0x00, 0x01, 0xDF]),
         (NT35510_CMD_RASET, vec![0x00, 0x00, 0x03, 0x1F]),
-        (NT35510_CMD_SLPOUT, vec![0x00]),
+        (NT35510_CMD_SLPOUT, vec![]),
         (NT35510_CMD_COLMOD, vec![NT35510_COLMOD_RGB888]),
         (NT35510_CMD_WRDISBV, vec![0x7F]),
         (NT35510_CMD_WRCTRLD, vec![0x2C]),
         (NT35510_CMD_WRCABC, vec![0x02]),
         (NT35510_CMD_WRCABCMB, vec![0xFF]),
-        (NT35510_CMD_DISPON, vec![0x00]),
-        (NT35510_CMD_RAMWR, vec![0x00]),
+        (NT35510_CMD_DISPON, vec![]),
+        (NT35510_CMD_RAMWR, vec![]),
     ]
 }
 
@@ -354,8 +354,8 @@ fn sleep_in_clears_initialized_and_allows_reinit() {
     let init_len = host.writes.len();
 
     assert_eq!(panel.sleep_in(&mut host, &mut delay), Ok(()));
-    assert_eq!(host.writes[init_len], (NT35510_CMD_DISPOFF, vec![0x00]));
-    assert_eq!(host.writes[init_len + 1], (NT35510_CMD_SLPIN, vec![0x00]));
+    assert_eq!(host.writes[init_len], (NT35510_CMD_DISPOFF, vec![]));
+    assert_eq!(host.writes[init_len + 1], (NT35510_CMD_SLPIN, vec![]));
 
     assert_eq!(
         panel.init_with_config(&mut host, &mut delay, default_config()),
@@ -490,7 +490,9 @@ fn public_power_and_display_helpers_send_expected_commands() {
     assert!(!panel.is_initialized());
     assert_eq!(panel.soft_reset(&mut host, &mut delay), Ok(()));
     assert_eq!(panel.sleep_out(&mut host, &mut delay), Ok(()));
-    assert!(panel.is_initialized());
+    // A reset leaves the panel at its defaults, and waking configures nothing:
+    // the driver must not say otherwise, or the next init is skipped.
+    assert!(!panel.is_initialized());
     assert_eq!(panel.set_display_off(&mut host), Ok(()));
     assert_eq!(panel.set_display_on(&mut host), Ok(()));
     assert_eq!(panel.set_inversion(&mut host, true), Ok(()));
@@ -502,13 +504,90 @@ fn public_power_and_display_helpers_send_expected_commands() {
     assert_eq!(
         host.writes,
         vec![
-            (NT35510_CMD_SWRESET, vec![0x00]),
-            (NT35510_CMD_SLPOUT, vec![0x00]),
-            (NT35510_CMD_DISPOFF, vec![0x00]),
-            (NT35510_CMD_DISPON, vec![0x00]),
-            (NT35510_CMD_INVON, vec![0x00]),
-            (NT35510_CMD_INVOFF, vec![0x00]),
+            (NT35510_CMD_SWRESET, vec![]),
+            (NT35510_CMD_SLPOUT, vec![]),
+            (NT35510_CMD_DISPOFF, vec![]),
+            (NT35510_CMD_DISPON, vec![]),
+            (NT35510_CMD_INVON, vec![]),
+            (NT35510_CMD_INVOFF, vec![]),
         ]
     );
     assert_eq!(delay.calls_us, vec![5_000, 120_000]);
+}
+
+#[test]
+fn waking_does_not_bring_back_what_sleep_dropped() {
+    let mut panel = Nt35510::new();
+    let mut host = MockDsiHost::default();
+    let mut delay = RecordingDelay::default();
+
+    assert_eq!(
+        panel.init_with_config(&mut host, &mut delay, default_config()),
+        Ok(())
+    );
+    let init_len = host.writes.len();
+
+    assert_eq!(panel.sleep_in(&mut host, &mut delay), Ok(()));
+    assert!(!panel.is_initialized());
+    assert_eq!(panel.sleep_out(&mut host, &mut delay), Ok(()));
+    // Before 0.2.2 this was `true`: the panel had just forgotten MADCTL, COLMOD
+    // and its power sequence, and the next init — a no-op for an initialized
+    // panel — would have left it unconfigured.
+    assert!(!panel.is_initialized());
+
+    assert_eq!(
+        panel.init_with_config(&mut host, &mut delay, default_config()),
+        Ok(())
+    );
+    assert_eq!(host.writes.len(), init_len * 2 + 3);
+}
+
+#[test]
+fn parameterless_commands_are_short_writes_with_no_parameter() {
+    let mut panel = Nt35510::new();
+    let mut host = MockDsiHost::default();
+    let mut delay = RecordingDelay::default();
+
+    assert_eq!(
+        panel.init_with_config(&mut host, &mut delay, default_config()),
+        Ok(())
+    );
+    // The DCS short write with no parameter is data type 0x05; a one-parameter
+    // write is 0x15. SLPOUT, DISPON and RAMWR take none.
+    for cmd in [NT35510_CMD_SLPOUT, NT35510_CMD_DISPON, NT35510_CMD_RAMWR] {
+        let index = host.writes.iter().position(|(arg, _)| *arg == cmd).unwrap();
+        assert_eq!(
+            host.writes[index],
+            (cmd, vec![]),
+            "a parameter attached to {cmd:#04x}"
+        );
+        assert_eq!(
+            host.write_kinds[index], 0x05,
+            "{cmd:#04x} sent as a one-parameter write"
+        );
+    }
+    // …and COLMOD, which takes one, is still a one-parameter write.
+    let index = host
+        .writes
+        .iter()
+        .position(|(arg, _)| *arg == NT35510_CMD_COLMOD)
+        .unwrap();
+    assert_eq!(host.write_kinds[index], 0x15);
+}
+
+#[test]
+fn error_is_a_core_error() {
+    fn takes_an_error(_: &dyn core::error::Error) {}
+    takes_an_error(&Error::DsiRead);
+    assert!(core::error::Error::source(&Error::DsiRead).is_none());
+}
+
+#[test]
+fn memory_check_exercises_the_bus_without_comparing() {
+    // Its contract, as its documentation states: every write and read completes,
+    // and nothing is compared — a link returning other bytes still passes.
+    let mut panel = Nt35510::new();
+    let mut host = MockDsiHost::default();
+    assert_eq!(panel.memory_check(&mut host), Ok(()));
+    assert_eq!(host.writes.len(), 16);
 }

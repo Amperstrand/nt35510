@@ -1,0 +1,55 @@
+name: Publish
+
+# Trusted publishing (crates.io, RFC 3691): this workflow proves which repository,
+# workflow file and environment it is, and crates.io issues a thirty-minute token
+# for a publisher that is configured once on the crate. No long-lived token exists
+# to leak or rotate. The one-time link, and the per-release steps, are in
+# docs/PUBLISHING.md.
+#
+# On request only, and only a tag whose name is this crate's version: a push to
+# main never publishes, and a tag that says v0.2.2 while Cargo.toml says
+# something else is refused before anything leaves.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "The tag to publish, e.g. v0.2.2"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: The tag names this crate's version
+        run: |
+          version="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          if [ "${{ inputs.tag }}" != "v${version}" ]; then
+            echo "::error::${{ inputs.tag }} is not v${version}: Cargo.toml at that tag says ${version}"
+            exit 1
+          fi
+          echo "publishing ${version} from $(git rev-parse --short HEAD)"
+
+      - name: Package and verify
+        run: cargo publish --dry-run
+
+      - uses: rust-lang/crates-io-auth-action@v1
+        id: auth
+
+      - name: Publish
+        run: cargo publish
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}

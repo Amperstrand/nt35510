@@ -7,6 +7,75 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-21
+
+The first release of the embedded-hal 1.0 line on crates.io. crates.io
+has had 0.1.0 (the embedded-hal 0.2 line) since February; 0.2.0 and 0.2.1
+were tagged and never published. `v0.2.1` (`49a372c`) is the commit the
+Amperstrand board support packages pin, and it stays that: 0.2.2 is that
+commit and the four after it, so a published version, its tag and its
+content are one thing.
+
+### Added
+
+- `categories` and `keywords` for the crates.io listing
+- `rust-version = "1.94.0"` declared, and checked in CI on that toolchain
+- A board sample, `examples/stm32f469i-disco`: a tour of each public
+  call on the STM32F469I-DISCO, each with something to see, and its screens
+  checked on the host for fit
+
+### Documented
+
+- **The read functions say what they need of a host in video mode.** A read
+  is a bus turn-around in the video stream; on the STM32F469I-DISCO it left
+  the panel reading the stream a byte or two off — every line displaced,
+  the colours rotated — until the board package stopped and started its DSI
+  host after each read (embassy-stm32f469i-disco#48). Seen with a camera on
+  the panel on 2026-12-21; the crate cannot know a host, so it says.
+
+### Fixed
+
+A release review of 2026-12-21 (the first release of this line on crates.io):
+
+- **Waking did not bring back what sleep dropped.** `sleep_out()` set the
+  driver to "initialized", although `sleep_in()` — and a software reset —
+  leave the panel at its defaults; the natural `sleep_in(); sleep_out();`
+  then made the next `init…` a silent no-op on an unconfigured panel.
+  `sleep_out()` configures nothing now and says so; `is_initialized()`
+  stays `false` until an `init…` has run.
+- **Parameterless DCS commands carried a parameter byte.** `SLPOUT`,
+  `DISPON`, `DISPOFF`, `SLPIN`, `SWRESET`, `RAMWR`, `INVON`, `INVOFF` and
+  `TEOFF` went out as one-parameter writes with a zero attached; they are
+  the DCS short write with no parameter now (data type `0x05`). Panels
+  tolerated the old form — it ran on hardware for a year — but it was not
+  the DCS form.
+- `memory_check()`'s documentation claimed to verify what it read back; it
+  does not compare, and the documentation and a test now say so.
+- `Error` implements `core::error::Error`.
+
+### Changed
+
+- **Licence: `MIT OR Apache-2.0`** from this version — the ecosystem's own
+  (embassy, the board support package built on this crate), an explicit
+  patent grant and a retained notice, either licence sufficing. The
+  published 0.1.0 was and stays **0BSD** (its text is kept as
+  `LICENSE-0BSD.txt`): 0BSD imposes no condition, so everything already
+  built on 0.1.0 is unaffected.
+- `Default` on `Nt35510Config` is derived rather than written by hand
+- `rust-version` is **1.81.0**, measured: the crate builds, tests and
+  builds for `no_std` on that toolchain. (1.94.0 was declared before —
+  the toolchain of the day, not a floor the code has.)
+- The crate forbids `unsafe` and warns on an undocumented public item, which
+  the gate's `clippy -D warnings` makes a rule.
+
+### CI
+
+- A pre-publish gate on every push and pull request: tests, formatting,
+  clippy, a `no_std` build for the Cortex-M4F target, docs, the MSRV, and
+  `cargo publish --dry-run`
+- A `Publish` workflow that publishes a tag on request, through crates.io's
+  trusted publishing: no long-lived token (`docs/PUBLISHING.md`)
+
 ## [0.2.1] - 2026-05-08
 
 ### Added

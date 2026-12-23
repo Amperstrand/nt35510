@@ -1,0 +1,19 @@
+[build]
+target = "thumbv7em-none-eabihf"
+
+[target.'cfg(all(target_arch = "arm", target_os = "none"))']
+runner = "probe-rs run --chip STM32F469NIHx"
+# cortex-m-rt and defmt put their linker scripts on the search path, but name
+# none to the linker: these say which to use.
+rustflags = [
+    "-C", "link-arg=-Tlink.x",
+    "-C", "link-arg=-Tdefmt.x",
+    "-C", "link-arg=--nmagic",
+]
+
+[env]
+DEFMT_LOG = "info"
+
+# Enough debug info for probe-rs to say where the program is.
+[profile.release]
+debug = 2
