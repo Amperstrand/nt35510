@@ -28,9 +28,24 @@ from this repository unless it is that workflow in that environment.
    `git tag -a v0.2.2 -m "nt35510 0.2.2" && git push origin v0.2.2`.
    The gate (`ci.yml`) runs on the tag too, and ends in
    `cargo publish --dry-run`.
-3. **Actions → Publish → Run workflow**, tag `v0.2.2`. The workflow refuses
+3. **The device gate, passed and recorded.** Nothing is published because it
+   builds, packages or is green in CI. Before the dispatch, the tag's commit
+   has run on the board through **every board support package that pins this
+   crate**, with the crate at that commit: each package's own battery where it
+   reaches the crate, the examples that do where it does not, and the panel
+   photographed; and the result — trees, hashes, what was seen and what was
+   not — is recorded on the crate's publish issue. This is the fleet's rule
+   for anything published (the handbook, *Where the fleet is going*:
+   testing-first); it is a step here because the steps above are mechanical
+   and this one is not.
+
+   **Until the gate passes, the tag is provisional.** If the gate changes the
+   crate, the fix lands on `main`, the tag moves to the new merge commit, and
+   the gate runs again. A tag can be moved until its version is published; a
+   published version cannot.
+4. **Actions → Publish → Run workflow**, tag `v0.2.2`. The workflow refuses
    a tag that is not the crate's version, packages, verifies, publishes.
-4. Read the result on crates.io: the version's page, its docs.rs build, and
+5. Read the result on crates.io: the version's page, its docs.rs build, and
    `cargo info nt35510` or `cargo add nt35510@0.2.2 --dry-run` from a
    scratch directory.
 

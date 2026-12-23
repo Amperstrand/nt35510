@@ -10,8 +10,13 @@
 //!
 //! # Orientation
 //!
-//! - **Portrait** (480x800): default, tested on hardware.
-//! - **Landscape** (800x480): uses MADCTL MX|MV rotation, untested.
+//! - **Portrait** (480x800): default, tested on hardware — on 2026-12-23 through
+//!   both Amperstrand board packages for the STM32F469I-DISCO.
+//! - **Landscape** (800x480): uses MADCTL MX|MV rotation. **Experimental:**
+//!   brought up on that board on 2026-12-23 — the panel detected by a read, a
+//!   frame rendered — and never *seen*: no photograph of a landscape picture
+//!   exists. Until one does, it is published as experimental, not as working
+//!   ([#3](https://github.com/Amperstrand/nt35510/issues/3)).
 //!
 //! # Color mapping
 //!
@@ -30,10 +35,17 @@
 //!
 //! # On the STM32F469I-DISCO
 //!
-//! DSI command-mode *reads* fail on that board (BTA/PHY timing: both Amperstrand
-//! board support packages record it), so [`Nt35510::probe`] answers `Err(Error::DsiRead)`
-//! there and [`memory_check`](Nt35510::memory_check) cannot pass. Initialization
-//! performs no read: call `init…` without probing.
+//! What a read does on that board is the board support package's to say, not
+//! this crate's: it depends on the host under the crate — a read is a bus
+//! turn-around in the video stream, and it needs a host that re-synchronises
+//! the link after it (see [`Nt35510::read_id`]). `embassy-stm32f469i-disco`
+//! keeps the record (`AGENTS.md`, "DSI Probe Reads"): with its host,
+//! [`Nt35510::probe`] answers under its `BoardHint::Auto` — the package's
+//! `hw_diag` asserts it, from `v0.4.0`. Where a host does not read in video
+//! mode, [`probe`](Nt35510::probe) answers `Err(Error::DsiRead)` and
+//! [`memory_check`](Nt35510::memory_check) cannot pass. A board's facts live
+//! once, in the board package. Initialization performs no read: `init…` never
+//! needs a probe.
 //!
 //! # Sleep and reset
 //!
@@ -88,10 +100,15 @@ impl core::fmt::Display for Error {
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum Mode {
-    /// Portrait orientation (480x800). Tested on STM32F469I-DISCO.
+    /// Portrait orientation (480x800). Tested on STM32F469I-DISCO, through
+    /// both Amperstrand board packages (2026-12-23).
     #[default]
     Portrait,
-    /// Landscape orientation (800x480). Untested.
+    /// Landscape orientation (800x480). **Experimental.** Brought up on the
+    /// STM32F469I-DISCO on 2026-12-23 — the panel detected by a read, a frame
+    /// rendered — and never seen: no photograph of a landscape picture exists
+    /// ([#3](https://github.com/Amperstrand/nt35510/issues/3)). Do not rely on
+    /// it until one does.
     Landscape,
 }
 

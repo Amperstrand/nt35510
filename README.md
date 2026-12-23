@@ -37,7 +37,8 @@ Other STM32 MCUs with a DSI host peripheral should work with the appropriate HAL
 
 ## Features
 
-- Portrait (480x800) and landscape (800x480) orientation
+- Portrait (480x800) orientation, tested on hardware; landscape (800x480),
+  **experimental** — brought up on the board, never seen
 - RGB565 and RGB888 pixel formats
 - RGB/BGR color channel ordering
 - Panel probe via ID register read
