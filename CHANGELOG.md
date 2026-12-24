@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### CI
 
+- **`cargo deny` runs on this crate**, for the first time — through the fleet's
+  shared gate (`fleet-gate.yml`), which also carries the tests and the
+  format-and-clippy run, with the commands they already had. What the gate
+  cannot express stays in `ci.yml`: the MSRV job (two toolchains and the
+  `no_std` target), the `no_std` build, the docs, the sample's host test, the
+  publish dry run. `deny.toml` is new and has to be: cargo deny's default
+  config allows no licence at all. It allows what the crate is published
+  under and what its dependencies were read to carry — `MIT` and
+  `Apache-2.0`, and nothing else. Advisories are reported and never block.
+
 - **The sample's host test runs in CI** (`Example host test`): each of its
   screens drawn on the host into a panel the size of the real one, failing on
   a pixel outside it. It was in no pipeline; its first title did not fit the

@@ -1,0 +1,22 @@
+# What this crate accepts from its dependencies — read by the fleet's shared
+# gate (cargo deny) and by anyone who runs `cargo deny check` here.
+#
+# Without this file cargo deny's default config allows no licence at all, and
+# `check licenses` rejects the crate's own `MIT OR Apache-2.0`. So this is the
+# licence the crate is published under, and what its dependencies have been
+# read to carry on 2026-12-24 — nothing more. A dependency that arrives with a
+# licence not named here fails the gate, and is a decision, not an oversight.
+#
+# Advisories are reported and never block here (the gate's choice too): a newly
+# published advisory must not stop a merge. Bans, licences and sources do.
+
+[licenses]
+allow = ["MIT", "Apache-2.0"]
+
+[bans]
+multiple-versions = "warn"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
