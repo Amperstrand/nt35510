@@ -59,6 +59,21 @@ jobs:
           RUSTDOCFLAGS: "-D warnings"
         run: cargo doc --no-deps --all-features
 
+  example:
+    name: Example host test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      # The sample's screens on the host: each drawn into a panel the size of
+      # the real one, which fails on a pixel outside it. The sample is not in
+      # the package, and nothing here compiled it — its first title did not
+      # fit the panel, and only a camera saw it.
+      - name: The sample's screens fit the panel
+        run: cargo test --manifest-path examples/stm32f469i-disco/Cargo.toml
+          --target x86_64-unknown-linux-gnu --no-default-features --test fit --locked
+
   msrv:
     name: MSRV (${{ matrix.toolchain }})
     runs-on: ubuntu-latest
