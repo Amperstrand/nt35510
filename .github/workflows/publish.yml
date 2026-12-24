@@ -35,10 +35,14 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
 
       - name: The tag names this crate's version
+        env:
+          # Read from the environment, not interpolated into the script: an
+          # input is text anyone with write access can type.
+          TAG: ${{ inputs.tag }}
         run: |
           version="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
-          if [ "${{ inputs.tag }}" != "v${version}" ]; then
-            echo "::error::${{ inputs.tag }} is not v${version}: Cargo.toml at that tag says ${version}"
+          if [ "$TAG" != "v${version}" ]; then
+            echo "::error::$TAG is not v${version}: Cargo.toml at that tag says ${version}"
             exit 1
           fi
           echo "publishing ${version} from $(git rev-parse --short HEAD)"
