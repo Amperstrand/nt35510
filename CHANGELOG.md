@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### CI
+
+- **The sample's host test runs in CI** (`Example host test`): each of its
+  screens drawn on the host into a panel the size of the real one, failing on
+  a pixel outside it. It was in no pipeline; its first title did not fit the
+  panel, and only a camera saw it.
+
+### Changed
+
+- **The sample pins the board support package and `hil-screens` at a release**,
+  `v0.4.0` (`371468c`), where the screens (embassy-stm32f469i-disco#46) and
+  the read fix (#48) have been since `v0.3.0`. It was pinned to their
+  integration branch. The sample builds for the board against it.
+
 ## [0.2.2] - 2026-12-21
 
 The first release of the embedded-hal 1.0 line on crates.io. crates.io

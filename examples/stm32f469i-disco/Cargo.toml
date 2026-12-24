@@ -43,11 +43,11 @@ nt35510 = { path = "../..", features = ["defmt"] }
 # out the DSI host the tour makes its calls on, and — from its fix of 2026-12-21 —
 # stops and starts that host after every read (a read in video mode moved the
 # picture). hil-screens draws its screens. Both are pinned to one revision of the
-# same repository. For now that is an integration branch: the screens
-# (embassy-stm32f469i-disco#46) and the read fix (#48) are not on its main yet;
-# when they are, this moves to main's merge commit.
-embassy-stm32f469i-disco = { git = "https://github.com/Amperstrand/embassy-stm32f469i-disco", rev = "d23fdc559924cdc201dc403d5d28eb5aa0234360", optional = true }
-hil-screens = { git = "https://github.com/Amperstrand/embassy-stm32f469i-disco", rev = "d23fdc559924cdc201dc403d5d28eb5aa0234360" }
+# same repository. Both are pinned to a release of it: `v0.4.0`, where the
+# screens (#46) and the read fix (#48) have been since `v0.3.0`, and where a
+# panel detected by a read is something the package's own `hw_diag` asserts.
+embassy-stm32f469i-disco = { git = "https://github.com/Amperstrand/embassy-stm32f469i-disco", rev = "371468cbfce7b52b770d5f1cec81f9da66e5cfee", optional = true }
+hil-screens = { git = "https://github.com/Amperstrand/embassy-stm32f469i-disco", rev = "371468cbfce7b52b770d5f1cec81f9da66e5cfee" }
 embassy-executor = { version = "0.10.0", features = ["platform-cortex-m", "executor-thread", "embassy-time-driver"], optional = true }
 # The chip's peripherals, as the package's own examples take them: 180 MHz, the
 # time driver on any timer, and the pins the board uses.
@@ -62,7 +62,7 @@ panic-probe = { version = "1.0", features = ["print-defmt"], optional = true }
 
 [dev-dependencies]
 # The host test draws each screen into a panel the size of the real one.
-hil-screens = { git = "https://github.com/Amperstrand/embassy-stm32f469i-disco", rev = "d23fdc559924cdc201dc403d5d28eb5aa0234360", features = ["std"] }
+hil-screens = { git = "https://github.com/Amperstrand/embassy-stm32f469i-disco", rev = "371468cbfce7b52b770d5f1cec81f9da66e5cfee", features = ["std"] }
 
 # The board support package depends on the crate by git revision; in this
 # repository both resolve to the one under ../.., so the sample exercises the
