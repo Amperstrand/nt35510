@@ -55,6 +55,15 @@
 //! [`is_initialized`](Nt35510::is_initialized) stays `false` after it, and an
 //! `init…` call is never skipped until the panel really has been configured.
 
+/// The README's code blocks are doctests: `cargo test` compiles them against
+/// this crate's API, so the README cannot rot silently. It did once — the
+/// examples stopped matching `probe()` and `init()` and nothing noticed
+/// ([#2](https://github.com/Amperstrand/nt35510/issues/2)). Rendered nowhere;
+/// it exists only for `rustdoc --test`.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+pub struct ReadmeDoctests;
+
 mod regs;
 
 pub use regs::*;
