@@ -1,0 +1,26 @@
+name: Fleet gate
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  # The fleet's gate, defined once for every repository and pinned here by
+  # commit. It carries what its commands already were — the tests, and the
+  # format-and-clippy run with --all-features — and adds cargo deny, which this
+  # crate had nowhere. What the gate cannot express stays in ci.yml: the MSRV
+  # job, which checks two toolchains and the no_std target; the no_std build;
+  # the docs; the sample's host test; the publish dry run.
+  gate:
+    name: The fleet's gate
+    uses: Amperstrand/.github/.github/workflows/rust-embedded.yml@f05bb472a95bb89c24a4dc5b0f1169acdf042d87
+    with:
+      toolchain: "stable"
+      # This crate commits no lock (a library's lock is its consumers'), so
+      # `locked` stays off.
+      clippy-flags: "--all-features"
+      cargo-deny: true
