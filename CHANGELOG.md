@@ -101,6 +101,19 @@ A release review of 2026-12-21 (the first release of this line on crates.io):
 
 ### CI
 
+- **The README's code blocks are doctests** ([#2]). `[lib] doctest` was `false`,
+  so nothing compiled the README's examples; they had rotted once before and
+  were fixed by hand. Now `cargo test` compiles them against the crate's API
+  (the two that show fragments carry their context in hidden lines). One
+  block that was bare — the frame-rate arithmetic — is `text`, as it always
+  should have been read.
+
+**And it found one, the moment it ran:** the README called
+  `enable_te_output(dsi, 0)`; the method is `enable_te_output(on_line, dsi)` —
+  the arguments were swapped, and the example did not compile.
+
+[#2]: https://github.com/Amperstrand/nt35510/issues/2
+
 - A pre-publish gate on every push and pull request: tests, formatting,
   clippy, a `no_std` build for the Cortex-M4F target, docs, the MSRV, and
   `cargo publish --dry-run`

@@ -69,24 +69,42 @@ fn init_display(dsi: &mut impl DsiHostCtrlIo, delay: &mut impl DelayNs) {
 ### Convenience wrappers
 
 ```rust
+# use nt35510::{ColorMap, Mode, Nt35510};
+# fn wrappers(
+#     panel: &mut Nt35510,
+#     dsi: &mut impl embedded_display_controller::dsi::DsiHostCtrlIo,
+#     delay: &mut impl embedded_hal::delay::DelayNs,
+#     mode: Mode,
+#     color_map: ColorMap,
+# ) -> Result<(), nt35510::Error> {
 panel.init(dsi, delay)?;                          // default: portrait, RGB888
 panel.init_rgb565(dsi, delay, mode, color_map)?; // RGB565 with custom orientation
 panel.init_rgb888(dsi, delay, mode, color_map)?; // RGB888 with custom orientation
+# Ok(())
+# }
 ```
 
 ### After init
 
 ```rust
+# use nt35510::Nt35510;
+# fn after_init(
+#     panel: &mut Nt35510,
+#     dsi: &mut impl embedded_display_controller::dsi::DsiHostCtrlIo,
+#     delay: &mut impl embedded_hal::delay::DelayNs,
+# ) -> Result<(), nt35510::Error> {
 panel.set_brightness(dsi, 0xFF)?;    // max brightness
 let _brightness = panel.read_brightness(dsi)?;
 panel.set_backlight(dsi, true)?;     // backlight on
-panel.enable_te_output(dsi, 0)?;     // TE on VBlank only
+panel.enable_te_output(0, dsi)?;     // TE on VBlank only: the line first, then the host
 panel.set_display_off(dsi)?;         // blank without sleeping
 panel.set_display_on(dsi)?;          // unblank
 panel.set_inversion(dsi, true)?;     // enable inversion
 panel.set_inversion(dsi, false)?;    // disable inversion
 panel.sleep_in(dsi, delay)?;         // enter sleep mode
 panel.sleep_out(dsi, delay)?;        // leave sleep mode
+# Ok(())
+# }
 ```
 
 ## Optional features
@@ -127,7 +145,7 @@ the display, because the two peripherals disagree on frame boundaries.
 ### Frame rate
 
 At 27,429 kHz pixel clock with `PORTRAIT_DSI`:
-```
+```text
 total_v = 800 + 120 + 150 + 150 = 1220 lines
 total_h = 480 + 2 + 34 + 34 = 550 pixels
 fps = 27,429,000 / (1220 × 550) ≈ 40.9 Hz
