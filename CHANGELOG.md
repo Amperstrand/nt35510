@@ -32,6 +32,23 @@ content are one thing.
   the colours rotated — until the board package stopped and started its DSI
   host after each read (embassy-stm32f469i-disco#48). Seen with a camera on
   the panel on 2026-12-21; the crate cannot know a host, so it says.
+- **The note on the STM32F469I-DISCO no longer says reads fail there.** It
+  said both Amperstrand board packages record it, so `probe()` answers
+  `Err(DsiRead)`. What a read does is the host's: through
+  `embassy-stm32f469i-disco` the panel is detected **by a read** under
+  `BoardHint::Auto` (the package's `hw_diag` asserts it, 2026-12-23). The note
+  points at the package's record — a board's facts live once, in the board
+  package — and says only what the crate needs of a host.
+- **`Mode::Landscape` is experimental** ([#3]). It was published here as
+  untested. On 2026-12-23 it was brought up on the board — the panel detected
+  by a read, a frame rendered — and never seen: no photograph of a landscape
+  picture exists. The docs say that now, where they said nothing.
+- **`docs/PUBLISHING.md` has the step it lacked**: nothing is dispatched until
+  the tag's commit has passed a device gate, recorded on the crate's publish
+  issue; until then the tag is provisional. (0.2.2 is the first release held
+  to it.)
+
+[#3]: https://github.com/Amperstrand/nt35510/issues/3
 
 ### Fixed
 
