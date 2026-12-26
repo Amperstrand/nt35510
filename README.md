@@ -38,7 +38,8 @@ Other STM32 MCUs with a DSI host peripheral should work with the appropriate HAL
 ## Features
 
 - Portrait (480x800) orientation, tested on hardware; landscape (800x480),
-  **experimental** — brought up on the board, never seen
+  **experimental** — photographed on the board on 2026-12-26, whole, with the
+  stream timed by the board package — `docs/HARDWARE-EVIDENCE.md`
 - RGB565 and RGB888 pixel formats
 - RGB/BGR color channel ordering
 - Panel probe via ID register read
@@ -159,6 +160,9 @@ compatibility. Both drivers expose `Mode`, `ColorMap`, and similar config struct
 ## Documentation
 
 Full API documentation is available on [docs.rs](https://docs.rs/nt35510).
+
+What the board showed of this driver — reads with a picture up, landscape, sleep
+and wake, and where the records are — is in `docs/HARDWARE-EVIDENCE.md`, in the repository.
 
 ## Architecture
 

@@ -14,6 +14,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a pixel outside it. It was in no pipeline; its first title did not fit the
   panel, and only a camera saw it.
 
+### Documented
+
+- **`docs/HARDWARE-EVIDENCE.md`: what the board showed, and where the records are.**
+  Reads with a picture up: 1 of 1, 10 of 10 and 120 of 120 answered; spaced, the
+  picture not moved; back to back, torn on 2026-12-25 (42 photographs) and not on
+  the 26th (11), neither withdrawn — the package's #15. The panel's register
+  answers, the address window `0..479` by `0..799`. A board's facts live once, in
+  the board package; this is the crate's index of them.
+- **Landscape is no longer said to be never seen.** It drew nothing until the
+  board package timed the stream with the portrait's porches and gave the panel
+  its long axis as columns; so timed, the landscape cards were photographed whole
+  on 2026-12-26 (#3). It stays experimental here until what a host must time is
+  this crate's to say.
+
 ### Changed
 
 - **The sample pins the board support package and `hil-screens` at a release**,
