@@ -18,8 +18,8 @@ package the panel is detected by a read (`v0.3.1`, 2026-12-23).
 
 | reads, with the picture up | answered | the picture, photograph against the one before |
 |---|---|---|
-| one register, once | 1 of 1 | not moved (24 photographs on 2026-12-25; 1 on the 26th) |
-| one register, ten times, a second apart | 10 of 10 | not moved (36; 9) |
+| one register, once | 1 of 1 | not moved (24 photographs on 2026-12-25; 1 on the 26th; no frame of a recording of the 26th) |
+| one register, ten times, a second apart | 10 of 10 | not moved (36; 9; no frame of the same recording, 351 judged) |
 | fifteen registers, eight rounds, back to back | 120 of 120 | **torn on 2026-12-25** for as long as the rounds ran (42 photographs); **torn on 2026-12-26 as well** — eight tears, one to a round, 0.29 to 0.34 s each, the time of the round's fifteen reads, and the picture whole in every pause between rounds and after them |
 
 The back-to-back runs are one finding, seen twice. The first ran a build made before its
@@ -32,6 +32,12 @@ photographs from the hold's first moment show the tear on that build: **the porc
 take it away.** The picture is gone for exactly as long as the host is in its read loop — a
 stop of 20 ms and a start after every read — and whole the moment the loop ends. The *why*
 stays with the driver (the package's #15).
+
+That second recording took the two smaller examples as well, every read's line on the
+host's clock: **no frame torn, of 121 across the single read and of 351 across the ten.**
+The tear is a burst's, not a read's — a stop of the stream for 20 ms and a start, once,
+leave nothing a camera at 27 frames a second sees; fifteen of them every 22 ms leave the
+picture gone for as long as they come.
 
 The registers as the panel answers them, the same in all eight rounds and after the
 package's own initialisation:
