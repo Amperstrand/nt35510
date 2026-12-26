@@ -37,7 +37,10 @@ That second recording took the two smaller examples as well, every read's line o
 host's clock: **no frame torn, of 121 across the single read and of 351 across the ten.**
 The tear is a burst's, not a read's — a stop of the stream for 20 ms and a start, once,
 leave nothing a camera at 27 frames a second sees; fifteen of them every 22 ms leave the
-picture gone for as long as they come.
+picture gone for as long as they come. A third recording, of the package's `read_cadence`
+— the fifteen registers once at each of seven cadences — puts the tear's beginning for this
+camera **between 42 and 62 ms a read**: torn through at 22, 30 and 42 ms, no burst torn
+through from 62 ms on, single frames touched now and then.
 
 The registers as the panel answers them, the same in all eight rounds and after the
 package's own initialisation:
