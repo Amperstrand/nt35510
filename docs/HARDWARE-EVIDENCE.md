@@ -20,13 +20,18 @@ package the panel is detected by a read (`v0.3.1`, 2026-12-23).
 |---|---|---|
 | one register, once | 1 of 1 | not moved (24 photographs on 2026-12-25; 1 on the 26th) |
 | one register, ten times, a second apart | 10 of 10 | not moved (36; 9) |
-| fifteen registers, eight rounds, back to back | 120 of 120 | **torn on 2026-12-25** for as long as the rounds ran (42 photographs); **not moved on 2026-12-26** (11 photographs) |
+| fifteen registers, eight rounds, back to back | 120 of 120 | **torn on 2026-12-25** for as long as the rounds ran (42 photographs); **torn on 2026-12-26 as well** — eight tears, one to a round, 0.29 to 0.34 s each, the time of the round's fifteen reads, and the picture whole in every pause between rounds and after them |
 
-The two back-to-back runs differ in build and in camera, and neither is withdrawn: the
-first ran a build made before its examples were committed and before the package's landscape
-porches changed, through `conwrt-bench`'s camera; the second a build hashed before it ran,
-through the package's page, ten photographs 0.4 s apart. What made the tear and what took it
-away is not known from photographs (the package's #15).
+The back-to-back runs are one finding, seen twice. The first ran a build made before its
+examples were committed and before the package's landscape porches changed, through
+`conwrt-bench`'s camera. The second ran a build hashed before it ran, through the package's
+page: its afternoon's eleven photographs were first read as the tear's absence, and were
+taken 8 s into a hold whose rounds were over at 6.3 s. The evening's recording of the same
+ELF (27 frames a second, every line of the firmware's log on the host's clock) and 48
+photographs from the hold's first moment show the tear on that build: **the porches did not
+take it away.** The picture is gone for exactly as long as the host is in its read loop — a
+stop of 20 ms and a start after every read — and whole the moment the loop ends. The *why*
+stays with the driver (the package's #15).
 
 The registers as the panel answers them, the same in all eight rounds and after the
 package's own initialisation:
@@ -64,7 +69,9 @@ block for block, as the package's `sleep_wake` example holds it.
 
 ## To see it again
 
-    python3 benchrun.py follow --tag read-with-picture --elf elhs/read_with_picture --zoom 1.0 --ev -1.5 --settle-camera 6 --settle 8 --many read_during=10 --until read_after --max 240
+    curl -s -X POST 'http://127.0.0.1:8765/control?record=on'
+    python3 benchrun.py follow --tag read-with-picture --elf elhs/read_with_picture --zoom 1.0 --ev -1.5 --settle-camera 6 --many read_during=12 --until read_after --max 240
+    curl -s -X POST 'http://127.0.0.1:8765/control?record=off'
     python3 opticalhil.py check --run RUN/read-with-picture --rig RIG.json --all
 
 in the package's `tools/panel-cam`, on the bench its `docs/labgrid.md` names.

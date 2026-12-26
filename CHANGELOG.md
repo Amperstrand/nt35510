@@ -18,8 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **`docs/HARDWARE-EVIDENCE.md`: what the board showed, and where the records are.**
   Reads with a picture up: 1 of 1, 10 of 10 and 120 of 120 answered; spaced, the
-  picture not moved; back to back, torn on 2026-12-25 (42 photographs) and not on
-  the 26th (11), neither withdrawn — the package's #15. The panel's register
+  picture not moved; back to back, torn on 2026-12-25 (42 photographs) and on the
+  26th too (a recording: eight tears, one to a round, the time of the round's
+  reads; the afternoon's eleven photographs were taken after the reads had ended)
+  — the package's #15. The panel's register
   answers, the address window `0..479` by `0..799`. A board's facts live once, in
   the board package; this is the crate's index of them.
 - **Landscape is no longer said to be never seen.** It drew nothing until the
