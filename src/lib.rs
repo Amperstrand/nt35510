@@ -12,11 +12,15 @@
 //!
 //! - **Portrait** (480x800): default, tested on hardware — on 2026-12-23 through
 //!   both Amperstrand board packages for the STM32F469I-DISCO.
-//! - **Landscape** (800x480): uses MADCTL MX|MV rotation. **Experimental:**
-//!   brought up on that board on 2026-12-23 — the panel detected by a read, a
-//!   frame rendered — and never *seen*: no photograph of a landscape picture
-//!   exists. Until one does, it is published as experimental, not as working
-//!   ([#3](https://github.com/Amperstrand/nt35510/issues/3)).
+//! - **Landscape** (800x480): uses MADCTL MX|MV rotation. **Experimental.**
+//!   Brought up on that board on 2026-12-23 — the panel detected by a read, a
+//!   frame rendered — and it drew nothing until the board package timed the
+//!   stream with the portrait's porches and gave the panel its long axis as
+//!   columns. So timed, it was photographed on 2026-12-26: the landscape cards
+//!   whole, the panel reading its window back as `0..799` by `0..479`
+//!   ([#3](https://github.com/Amperstrand/nt35510/issues/3);
+//!   `docs/HARDWARE-EVIDENCE.md`). What a host must time is the portrait's
+//!   porches in both orientations.
 //!
 //! # Color mapping
 //!
@@ -113,11 +117,12 @@ pub enum Mode {
     /// both Amperstrand board packages (2026-12-23).
     #[default]
     Portrait,
-    /// Landscape orientation (800x480). **Experimental.** Brought up on the
-    /// STM32F469I-DISCO on 2026-12-23 — the panel detected by a read, a frame
-    /// rendered — and never seen: no photograph of a landscape picture exists
-    /// ([#3](https://github.com/Amperstrand/nt35510/issues/3)). Do not rely on
-    /// it until one does.
+    /// Landscape orientation (800x480). **Experimental.** It drew nothing until
+    /// the board package timed the stream with the portrait's porches and set the
+    /// window `0..799` by `0..479`; so timed, it was photographed on the
+    /// STM32F469I-DISCO on 2026-12-26, the cards whole
+    /// ([#3](https://github.com/Amperstrand/nt35510/issues/3);
+    /// `docs/HARDWARE-EVIDENCE.md`).
     Landscape,
 }
 
